@@ -1,0 +1,5 @@
+/* Galería sin fotos (prefijo gpe-) */
+.gpe{min-height:38vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;padding:3rem var(--pad);text-align:center;color:var(--muted)}
+.gpe p{margin:0;font:var(--st-body,normal) var(--w-body,300) 1rem/1.6 var(--f-body)}
+.gpe-back{font:var(--st-menu,normal) var(--w-menu,400) .72rem var(--f-menu);letter-spacing:.28em;text-transform:uppercase;color:var(--fg);text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:.25rem}
+.gpe-back:hover{color:var(--accent)}

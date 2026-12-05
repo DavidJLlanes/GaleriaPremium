@@ -27,11 +27,11 @@ void main(){
   const ease = t => { const x = Math.min(Math.max(t, 0), 1); return x < .5 ? 16 * x ** 5 : 1 - (-2 * x + 2) ** 5 / 2; };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.querySelectorAll('.gm').forEach(root => {
-    const items = JSON.parse(root.querySelector('.gm-data').textContent), n = items.length;
-    const cv = root.querySelector('.gm-cv'), fb = [...root.querySelectorAll('.gm-fallback img')];
-    const metas = [...root.querySelectorAll('.gm-m')], ths = [...root.querySelectorAll('.gm-th button')];
-    const anchors = [...root.querySelectorAll('.gm-src a')], cnt = root.querySelector('.gm-n b');
+  document.querySelectorAll('.gx').forEach(root => {
+    const items = JSON.parse(root.querySelector('.gx-data').textContent), n = items.length;
+    const cv = root.querySelector('.gx-cv'), fb = [...root.querySelectorAll('.gx-fallback img')];
+    const metas = [...root.querySelectorAll('.gx-m')], ths = [...root.querySelectorAll('.gx-th button')];
+    const anchors = [...root.querySelectorAll('.gx-src a')], cnt = root.querySelector('.gx-n b');
     const DUR = reduce ? 0 : +root.dataset.dur, SC = +root.dataset.noise, AUTO = reduce ? 0 : +root.dataset.auto;
     if (ths.length) root.classList.add('has-th');
     let active = 0, paused = false;
@@ -47,8 +47,8 @@ void main(){
     const goTo = i => { i = (i % n + n) % n; if (i === active && !engine?.busy) return; show(i); engine && engine.go(i); };
     const step = d => goTo(active + d);
 
-    root.querySelector('.gm-prev')?.addEventListener('click', () => step(-1));
-    root.querySelector('.gm-next')?.addEventListener('click', () => step(1));
+    root.querySelector('.gx-prev')?.addEventListener('click', () => step(-1));
+    root.querySelector('.gx-next')?.addEventListener('click', () => step(1));
     ths.forEach(b => b.addEventListener('click', () => goTo(+b.dataset.i)));
     root.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } });
     root.addEventListener('mouseenter', () => paused = true); root.addEventListener('mouseleave', () => paused = false);
@@ -61,7 +61,7 @@ void main(){
     root.addEventListener('pointerup', e => {
       if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
-      else if (Math.abs(dx) < 6 && Math.abs(dy) < 6 && !e.target.closest('.gm-m a,.gm-m .pcats')) anchors[active]?.click();
+      else if (Math.abs(dx) < 6 && Math.abs(dy) < 6 && !e.target.closest('.gx-m a,.gx-m .pcats')) anchors[active]?.click();
     });
     root.addEventListener('pointercancel', () => sx = null);
     if (AUTO && n > 1) setInterval(() => { if (!paused && !(engine && engine.busy) && !window.LightboxApi?.open) step(1); }, Math.max(AUTO, 2500));

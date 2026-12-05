@@ -2,11 +2,11 @@
    Pulsar la central deja pasar el clic al lightbox (foto entera); pulsar otra carta la trae al centro. Sin librerías ni compilación. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('.gf').forEach(root => {
-    const row = root.querySelector('.gf-row'), stage = root.querySelector('.gf-stage');
-    const cards = [...row.querySelectorAll('.gf-card')], n = cards.length;
-    const dots = [...root.querySelectorAll('.gf-dots button')], num = root.querySelector('.gf-num b'), cap = root.querySelector('.gf-cap');
-    const prev = root.querySelector('.gf-prev'), next = root.querySelector('.gf-next');
+  document.querySelectorAll('.ga').forEach(root => {
+    const row = root.querySelector('.ga-row'), stage = root.querySelector('.ga-stage');
+    const cards = [...row.querySelectorAll('.ga-card')], n = cards.length;
+    const dots = [...root.querySelectorAll('.ga-dots button')], num = root.querySelector('.ga-num b'), cap = root.querySelector('.ga-cap');
+    const prev = root.querySelector('.ga-prev'), next = root.querySelector('.ga-next');
     const ratio = parseFloat(root.dataset.ratio) || .72, spread = parseFloat(root.dataset.spread) || .64, tilt = parseFloat(root.dataset.tilt) || 8.5;
     const loop = root.dataset.loop === '1' && n > 2;
     let active = 0, hover = false, moved = false, last = new Array(n).fill(0), geo = {};
@@ -17,7 +17,7 @@
       const maxW = W * (W < 640 ? .6 : .34);
       if (w > maxW) { w = maxW; h = w / ratio; }
       geo = { W, w, h };
-      root.style.setProperty('--gf-w', w + 'px'); root.style.setProperty('--gf-h', h + 'px'); root.style.setProperty('--gf-r', Math.max(14, w * .1) + 'px');
+      root.style.setProperty('--ga-w', w + 'px'); root.style.setProperty('--ga-h', h + 'px'); root.style.setProperty('--ga-r', Math.max(14, w * .1) + 'px');
       paint(true);
     };
     const off = i => {                        // posición relativa con signo
@@ -53,7 +53,7 @@
 
     /* Pulsar una carta lateral la trae al centro; la central deja pasar el clic al lightbox. */
     row.addEventListener('click', e => {
-      const c = e.target.closest('.gf-card'); if (!c) return;
+      const c = e.target.closest('.ga-card'); if (!c) return;
       const i = cards.indexOf(c);
       if (moved || i !== active) { e.preventDefault(); e.stopPropagation(); if (!moved) go(i); }
     }, true);
