@@ -38,11 +38,26 @@
     const desktop = () => innerWidth >= 700;
     box.prepend(lb.querySelector('.lb-cap'));      // el pie de foto pasa al bloque inferior (título, descripción y datos van apilados)
     // Reparte el alto: arriba contador/cierre, abajo pie + datos (+ miniaturas en escritorio); la foto se ajusta al hueco que queda
+    const probeT = Object.assign(document.createElement('div'), { className: 'lbx-probe' }), probeB = Object.assign(document.createElement('div'), { className: 'lbx-probe lbx-probe--b' });
+    lb.append(probeT, probeB);
+    let lastExtra = null;
+    // Mide el alto real de cada bloque (estado de la barra del iPhone, miniaturas, título + descripción + categorías) y reparte el resto a la foto;
+    // el bloque de texto queda justo debajo de la foto y todo el conjunto, centrado. Se repite al cambiar de foto, de tamaño o de orientación.
     const reserve = () => {
-      const strip3 = links.length > 1, pt = 56, pb = desktop() ? (strip3 ? 156 : 104) : (strip3 ? 190 : 132), ib = desktop() ? (strip3 ? 78 : 24) : 68;
-      lb.style.setProperty('--lbx-pt', pt + 'px'); lb.style.setProperty('--lbx-pb', pb + 'px'); lb.style.setProperty('--lbx-ib', ib + 'px');
-      lb.dataset.extra = String(pt + pb + 24 - (desktop() ? 100 : 118)); dispatchEvent(new Event('resize'));
+      if (lb.hidden) return;
+      const vh = lb.clientHeight, gap = 14, mob = !desktop();
+      const pt = 56 + probeT.offsetHeight;
+      const stripOn = links.length > 1 && !strip.hidden;
+      const bottom = stripOn ? Math.max(0, vh - strip.getBoundingClientRect().top) + 8 : 16 + probeB.offsetHeight;
+      const ih = box.offsetHeight ? box.offsetHeight + gap : 0, free = Math.max(120, vh - pt - bottom), maxH = Math.max(80, free - ih);
+      const extra = Math.round(vh - (mob ? 118 : 100) - maxH);
+      if (lastExtra === null || Math.abs(extra - lastExtra) > 1) { lastExtra = extra; lb.dataset.extra = String(extra); dispatchEvent(new Event('resize')); }
+      const imgH = img.offsetHeight || maxH, top0 = pt + Math.max(0, (free - imgH - ih) / 2);
+      lb.style.setProperty('--lbx-pt', Math.round(top0) + 'px'); lb.style.setProperty('--lbx-pb', Math.max(0, Math.round(vh - top0 - imgH)) + 'px');
+      lb.style.setProperty('--lbx-it', Math.round(top0 + imgH + gap) + 'px'); lb.style.setProperty('--lbx-ib', 'auto'); lb.style.setProperty('--lbx-mid', Math.round(top0 + imgH / 2) + 'px');
     };
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => reserve()); ro.observe(box); ro.observe(img); ro.observe(strip); }
+    addEventListener('orientationchange', () => setTimeout(() => { lastExtra = null; reserve(); }, 250));
 
     // — Zoom y arrastre —
     let s = 1, tx = 0, ty = 0;
@@ -144,8 +159,8 @@
       try { await img.decode(); } catch { /* sigue */ }
       const c = avg(); if (c) lb.style.setProperty('--lbx-tint', c);
     };
-    addEventListener('lb:open', (e) => { reset(false); reserve(); show(e.detail.index); showHint(); });
-    addEventListener('lb:change', (e) => { reset(false); show(e.detail.index); });
+    addEventListener('lb:open', (e) => { reset(false); lastExtra = null; show(e.detail.index); reserve(); showHint(); });
+    addEventListener('lb:change', (e) => { reset(false); show(e.detail.index); reserve(); });
     addEventListener('lb:close', () => reset(false));
     addEventListener('resize', () => { if (!lb.hidden) { clampT(); apply(false); } });
   };
