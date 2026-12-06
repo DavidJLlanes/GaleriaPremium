@@ -5,6 +5,9 @@ use App\Core\Module; use App\Services\{Cards, Slider};
 $c = Cards::values(); $L = $c['layout']; $cards = !empty(Module::meta("home-layouts/$L")['cards']);   // ¿usa las tarjetas (components/collection-card)?
 if ($cards) { Module::use('reveals/' . $c['reveal']); Module::use('card-titles/' . $c['style']); Module::use('components/card-reveal'); }
 $items = $items ?? array_values($galleries);
+$number = 0;
+foreach ($items as &$item) if (($item['kind'] ?? 'gallery') !== 'slider') $item['home_number'] = ++$number;
+unset($item);
 $runs = []; foreach ($items as $it) { $isS = ($it['kind'] ?? 'gallery') === 'slider'; $last = array_key_last($runs);
     if ($isS) $runs[] = ['slider', $it]; elseif ($last !== null && $runs[$last][0] === 'g') $runs[$last][1][] = $it; else $runs[] = ['g', [$it]]; }
 if (($face = Cards::face($c)) !== ''): ?><style><?= $face ?></style><?php endif;
@@ -19,7 +22,7 @@ foreach ($runs as [$type, $data]):
 <?php else: ?>
 <section class="coll coll--<?= e($L) ?>"<?= $first ? ' id="galerias"' : '' ?> style="<?= e(Cards::vars($c)) ?>"<?php if ($cards): ?> data-rv="<?= e($c['reveal']) ?>" data-parallax="<?= $c['parallax'] ? '1' : '0' ?>"<?php endif; ?>>
     <?php if ($cards && $c['reveal'] !== 'none'): ?><script>document.currentScript.parentNode.classList.add('rv-on')</script><?php endif; ?>
-    <?= Module::render("home-layouts/$L", ['galleries' => $data, 'c' => $c, 'opts' => $c['layout_opts']]) ?>
+    <?= Module::render("home-layouts/$L", ['galleries' => $data, 'galleryTotal' => $number, 'c' => $c, 'opts' => $c['layout_opts']]) ?>
 </section>
 <?php endif; $first = false; endforeach;
 $sl = array_values(array_filter($items, fn ($i) => ($i['kind'] ?? 'gallery') === 'slider'));

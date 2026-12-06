@@ -27,7 +27,8 @@ final class PhotoController
 
         $first = Gallery::referencePhoto($gid);
         $isFirst = $first && (int) $first['id'] === (int) $photo['id'];
-        if (!$isFirst) {
+        $slider = (Gallery::find($gid)['kind'] ?? '') === 'slider';
+        if (!$isFirst || ($slider && ($_POST['change_ratio'] ?? '') !== '1')) {
             $ratio = (float) (Gallery::find($gid)['crop_ratio'] ?? 0);
             if ($ratio > 0) $c = \App\Services\Crop::lock($c, $ratio, $iw, $ih);
         }

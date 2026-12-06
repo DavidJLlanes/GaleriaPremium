@@ -53,24 +53,33 @@ final class Photo
     }
 
     /** Búsqueda en todas las galerías (panel «Fotos»): filtro por galería y texto en nombre/descripción. */
-    public static function search(?int $gallery, string $q, int $limit, int $offset): array
+    public static function search(?int $gallery, string $q, int $limit, int $offset, ?int $category = null): array
     {
-        [$w, $args] = self::filter($gallery, $q);
+        [$w, $args] = self::filter($gallery, $q, $category);
         return \App\Services\Categories::attach(Database::all(
             "SELECT p.*, g.title AS gallery_title FROM photos p JOIN galleries g ON g.id = p.gallery_id $w
              ORDER BY g.sort_order, g.id, p.sort_order, p.id LIMIT $limit OFFSET $offset", $args));
     }
 
-    public static function countSearch(?int $gallery, string $q): int
+    public static function countSearch(?int $gallery, string $q, ?int $category = null): int
     {
-        [$w, $args] = self::filter($gallery, $q);
+        [$w, $args] = self::filter($gallery, $q, $category);
         return (int) Database::one("SELECT COUNT(*) AS n FROM photos p $w", $args)['n'];
     }
 
-    private static function filter(?int $gallery, string $q): array
+    /** Identificadores de todas las páginas del filtro, para acciones masivas explícitas. */
+    public static function searchIds(?int $gallery, string $q, ?int $category = null): array
+    {
+        [$w, $args] = self::filter($gallery, $q, $category);
+        return array_map('intval', array_column(Database::all("SELECT p.id FROM photos p $w", $args), 'id'));
+    }
+
+    private static function filter(?int $gallery, string $q, ?int $category = null): array
     {
         $w = []; $args = [];
         if ($gallery) { $w[] = 'p.gallery_id = ?'; $args[] = $gallery; }
+        if ($category === 0) $w[] = 'NOT EXISTS (SELECT 1 FROM photo_categories pc WHERE pc.photo_id = p.id)';
+        elseif ($category !== null) { $w[] = 'EXISTS (SELECT 1 FROM photo_categories pc WHERE pc.photo_id = p.id AND pc.category_id = ?)'; $args[] = $category; }
         if ($q !== '') { $w[] = "(p.title LIKE ? ESCAPE '\\' OR p.caption LIKE ? ESCAPE '\\' OR EXISTS (SELECT 1 FROM photo_categories pc JOIN categories c ON c.id = pc.category_id WHERE pc.photo_id = p.id AND c.name LIKE ? ESCAPE '\\'))"; $args[] = $args[] = $args[] = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%'; }
         return [$w ? 'WHERE ' . implode(' AND ', $w) : '', $args];
     }

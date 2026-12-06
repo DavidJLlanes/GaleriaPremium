@@ -15,7 +15,8 @@ $crop = !empty($canCrop) ? Crop::of($p) : null; ?>
         <div class="pr-line pr-cats"><?= \App\Core\Module::render('components/cat-picker', ['selected' => $p['cats'] ?? []]) ?></div>
         <div class="pr-actions">
             <button type="button" class="pnl-btn is-small" data-act="save">Guardar</button>
-            <?php if (!empty($canCrop)): ?><button type="button" class="pnl-btn is-ghost is-small" data-crop-open><?= !empty($isFirst) ? '✂ Recortar · fija la proporción' : '✂ Recortar' ?></button><?php endif; ?>
+            <?php if (!empty($canCrop)): ?><button type="button" class="pnl-btn is-ghost is-small" data-crop-open>✂ Reencuadrar</button>
+            <?php if (!empty($isSlider) && !empty($isFirst)): ?><button type="button" class="pnl-btn is-ghost is-small" data-crop-open data-change-ratio="1">Cambiar proporción</button><?php endif; ?><?php endif; ?>
             <button type="button" class="pnl-btn is-ghost is-small" data-act="cover"><?= $isCover ? '★ Portada' : '☆ Portada' ?></button>
             <button type="button" class="pnl-btn is-danger is-small" data-act="delete">Borrar</button>
             <span class="pr-meta"><?= (int) $p['width'] ?>×<?= (int) $p['height'] ?></span>

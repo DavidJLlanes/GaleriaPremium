@@ -32,7 +32,8 @@ final class GalleryController
     public function reorderAll(array $p = []): void
     {
         Auth::guard(true); Csrf::verify();
-        Gallery::reorder(array_filter(explode(',', (string) ($_POST['ids'] ?? '')), 'strlen'));
+        try { Gallery::reorder(array_filter(explode(',', (string) ($_POST['ids'] ?? '')), 'strlen')); }
+        catch (\InvalidArgumentException $e) { Response::json(['ok' => false, 'error' => $e->getMessage()], 409); }
         Response::json(['ok' => true]);
     }
 

@@ -163,10 +163,13 @@ final class Gallery
     /** Guarda el orden de las galerías (ids en el orden deseado). */
     public static function reorder(array $ids): void
     {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), fn ($id) => $id > 0)));
+        $existing = array_map('intval', array_column(Database::all('SELECT id FROM galleries'), 'id'));
+        if (count($ids) !== count($existing) || array_diff($ids, $existing)) throw new \InvalidArgumentException('La lista de galerías ha cambiado; recarga la página.');
         $pdo = Database::pdo(); $pdo->beginTransaction();
         try {
             $st = $pdo->prepare('UPDATE galleries SET sort_order = ? WHERE id = ?');
-            foreach (array_values(array_unique(array_map('intval', $ids))) as $pos => $id) $st->execute([$pos, $id]);
+            foreach ($ids as $pos => $id) $st->execute([$pos, $id]);
             $pdo->commit();
         } catch (\Throwable $e) { $pdo->rollBack(); throw $e; }
     }

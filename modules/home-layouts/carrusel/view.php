@@ -1,4 +1,4 @@
-<?php use App\Core\Module; $n = count($galleries); ?>
+<?php use App\Core\Module; $n = $galleryTotal ?? count($galleries); ?>
 <div class="hlc hlc--<?= e($opts['size'] ?? 'm') ?>">
     <div class="hlc-head">
         <span class="hlc-count" aria-hidden="true"><b>01</b> / <?= str_pad((string) $n, 2, '0', STR_PAD_LEFT) ?></span>
@@ -8,7 +8,7 @@
         </div>
     </div>
     <div class="hlc-track" tabindex="0" aria-label="Galerías">
-        <?php foreach ($galleries as $i => $g) echo Module::render('components/collection-card', ['g' => $g, 'n' => $i + 1, 'fx' => $c['reveal'], 'titles' => $c['titles'], 'style' => $c['style'], 'topts' => $c['style_opts']]); ?>
+        <?php foreach ($galleries as $i => $g) echo Module::render('components/collection-card', ['g' => $g, 'n' => ($g['home_number'] ?? $i + 1), 'fx' => $c['reveal'], 'titles' => $c['titles'], 'style' => $c['style'], 'topts' => $c['style_opts']]); ?>
     </div>
     <div class="hlc-bar" aria-hidden="true"><i></i></div>
 </div>

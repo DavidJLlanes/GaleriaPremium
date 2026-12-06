@@ -32,11 +32,11 @@ $refId = (int) (\App\Models\Gallery::referencePhoto($gid)['id'] ?? 0); Module::u
 
 <section class="pnl-card">
     <h2>Fotos</h2>
-    <p class="pnl-hint" style="margin:-.6rem 0 1rem">✂ <b>La primera foto fija la proporción del slider</b> (<?= $gallery['crop_ratio'] ? e(rtrim(rtrim(number_format((float) $gallery['crop_ratio'], 2), '0'), '.')) . ':1' : 'se fijará al subirla' ?>) y todas las demás la respetan: pulsa «Recortar» para elegir qué zona se ve.<?= count($photos) > 1 ? ' Arrastra ⠿ para ordenar (se guarda solo).' : '' ?></p>
+    <p class="pnl-hint" style="margin:-.6rem 0 1rem">✂ La primera foto subida fija la proporción (<?= $gallery['crop_ratio'] ? e(rtrim(rtrim(number_format((float) $gallery['crop_ratio'], 2), '0'), '.')) . ':1' : 'se fijará al subirla' ?>). «Reencuadrar» ajusta cada foto dentro de esa proporción; «Cambiar proporción» en la primera permite elegir otra para todas.<?= count($photos) > 1 ? ' Arrastra ⠿ para ordenar.' : '' ?></p>
     <?php if (!$photos): ?><p class="pnl-hint">Todavía no hay fotos. Sube la primera arriba.</p><?php endif; ?>
-    <div class="pr-list" data-bulk data-ratio="<?= e((string) ($gallery['crop_ratio'] ?? '')) ?>" data-sortable data-reorder-url="/admin/galeria/<?= $gid ?>/orden">
+    <div class="pr-list" data-bulk data-reference-id="<?= $refId ?>" data-slider="1" data-ratio="<?= e((string) ($gallery['crop_ratio'] ?? '')) ?>" data-sortable data-reorder-url="/admin/galeria/<?= $gid ?>/orden">
         <?php foreach ($photos as $i => $p): ?>
-            <?= Module::render('components/photo-row', ['p' => $p, 'isCover' => false, 'aiConfigured' => $aiConfigured, 'canCrop' => true, 'isFirst' => (int) $p['id'] === $refId]) ?>
+            <?= Module::render('components/photo-row', ['p' => $p, 'isCover' => false, 'aiConfigured' => $aiConfigured, 'canCrop' => true, 'isSlider' => true, 'isFirst' => (int) $p['id'] === $refId]) ?>
         <?php endforeach; ?>
     </div>
 </section>

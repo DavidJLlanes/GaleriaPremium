@@ -96,16 +96,18 @@
   // ---- enganche con el panel: botones «Recortar» de cada foto ----
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-crop-open]'); if (!b || !window.Admin) return;
-    const row = b.closest('.pr'), list = row.parentElement, first = list.querySelector('.pr') === row;
-    const ratio = first ? null : (parseFloat(list.dataset.ratio) || null);
+    const row = b.closest('.pr'), list = row.parentElement;
+    const first = list.dataset.referenceId ? row.dataset.id === list.dataset.referenceId : list.querySelector('.pr') === row;
+    const changeRatio = first && (list.dataset.slider !== '1' || b.dataset.changeRatio === '1');
+    const ratio = changeRatio ? null : (parseFloat(list.dataset.ratio) || null);
     open({
       src: row.dataset.src, iw: +row.dataset.iw, ih: +row.dataset.ih, crop: row.dataset.crop ? JSON.parse(row.dataset.crop) : null, ratio,
-      title: (first ? 'Recorte de la primera foto' : 'Recortar «' + (row.querySelector('.t')?.value || 'foto') + '»'),
-      hint: first ? 'Esta foto define la proporción de TODA la galería. Elige un formato o dibuja el recorte libre.'
-                  : 'La proporción es la de la primera foto. Mueve el recuadro y ajusta el zoom.',
+      title: changeRatio ? 'Cambiar proporción de todas las fotos' : 'Reencuadrar «' + (row.querySelector('.t')?.value || 'foto') + '»',
+      hint: changeRatio ? 'Elige un formato o dibuja el recorte; las demás fotos se ajustarán a la nueva proporción.'
+                  : 'Mueve el recuadro y ajusta el zoom. Se conserva la proporción común.',
       onSave: async (c) => {
-        const r = await Admin.post(`/admin/foto/${row.dataset.id}/recorte`, c);
-        Admin.toast(r.first ? 'Proporción actualizada: se reajustan las demás fotos' : 'Recorte guardado');
+        const r = await Admin.post(`/admin/foto/${row.dataset.id}/recorte`, { ...c, change_ratio: changeRatio ? '1' : '0' });
+        Admin.toast(changeRatio && r.first ? 'Proporción actualizada: se reajustan las demás fotos' : 'Reencuadre guardado');
         setTimeout(() => location.reload(), 500);
       },
     });

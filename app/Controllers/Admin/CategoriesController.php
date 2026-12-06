@@ -99,7 +99,17 @@ final class CategoriesController
     {
         Auth::guard(true); Csrf::verify();
         $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($_POST['ids'] ?? [])))));
+        if (($_POST['scope'] ?? '') === 'filtered') {
+            $gallery = (int) ($_POST['galeria'] ?? 0) ?: null;
+            $category = isset($_POST['categoria']) && $_POST['categoria'] !== '' ? max(0, (int) $_POST['categoria']) : null;
+            $query = trim((string) ($_POST['q'] ?? ''));
+            $ids = Photo::searchIds($gallery, $query, $category);
+            if (count($ids) !== (int) ($_POST['expected_total'] ?? -1)) Response::json(['ok' => false, 'error' => 'El filtro ha cambiado; recarga la página'], 409);
+        }
         $act = (string) ($_POST['action'] ?? ''); $from = (int) ($_POST['from'] ?? 0); $to = (int) ($_POST['to'] ?? 0);
+        $valid = [];
+        foreach (array_chunk($ids, 500) as $chunk) foreach (Photo::findMany($chunk) as $photo) $valid[] = (int) $photo['id'];
+        $ids = $valid;
         if (!$ids) Response::json(['ok' => false, 'error' => 'No hay fotos seleccionadas'], 422);
         $r = ['ok' => true, 'changed' => 0, 'skipped' => 0];
         switch ($act) {
@@ -112,6 +122,11 @@ final class CategoriesController
             case 'remove':
                 if (!Categories::find($from)) Response::json(['ok' => false, 'error' => 'La categoría no existe'], 422);
                 $r['changed'] = Categories::removeFrom($ids, $from); break;
+            case 'replace':
+                if (!Categories::find($to)) Response::json(['ok' => false, 'error' => 'Elige una categoría'], 422);
+                $r['changed'] = Categories::replaceAll($ids, $to); break;
+            case 'clear':
+                $r['changed'] = Categories::clearAll($ids); break;
             default: Response::json(['ok' => false, 'error' => 'Acción no válida'], 422);
         }
         Response::json($r);

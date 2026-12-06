@@ -85,6 +85,8 @@
 
 49. **Galería «Círculo»** (`modules/galleries/circulo/`, adaptación sin compilar del componente React «Carousel Circular Image Gallery»; **sin GSAP ni CDN**: la CSP bloquea recursos de terceros): marco con la proporción de la primera foto (`'crop' => true`) y una fila de puntos-miniatura abajo (cada punto es la propia foto recortada en círculo con `clip-path`). Al elegir una foto, su punto sube al centro y se abre como un círculo hasta cubrirlo todo; la anterior reaparece como círculo en el centro y **rebota** hasta su punto. Los `clip-path: circle()` se animan con un pequeño motor `rAF` (`tw`, con easings propias y cancelación por capa); la geometría se recalcula con `ResizeObserver`. Pulsar la foto abre el lightbox con la foto entera (los enlaces reales son las propias capas; solo la activa recibe clics); un arrastre no lo abre. Flechas (a los lados en escritorio, debajo en móvil), puntos, ←/→, deslizar, pase automático opcional (pausado con cursor/foco/lightbox) y título. Prefijo `gc-`; llama a `components/photo-cats`; respeta `prefers-reduced-motion` (cambio directo).
 
+50. **Gestión de fotos, galerías y sliders**: en Fotos, filtrar «Sin categoría» y realizar cambios masivos de categorías, incluidos filtros de varias páginas; mantener la numeración de galerías de la portada conforme al orden visual aunque haya sliders intercalados; ofrecer un arrastre estable para ordenar galerías; limitar el tamaño de las imágenes en la lista de administración de sliders; permitir reencuadrar individualmente todas las fotos de un slider, incluida la primera, sin modificar su proporción salvo con la acción expresa «Cambiar proporción».
+
 ## Arquitectura (cómo cumplir la regla 8)
 ```
 modules/<tipo>/<nombre>/{view.php, style.css, script.js, module.php}

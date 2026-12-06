@@ -131,9 +131,37 @@ final class Categories
     public static function removeFrom(array $photoIds, int $cat): int
     {
         if (!$photoIds) return 0;
-        $st = Database::pdo()->prepare('DELETE FROM photo_categories WHERE category_id = ? AND photo_id IN (' . implode(',', array_fill(0, count($photoIds), '?')) . ')');
-        $st->execute(array_merge([$cat], $photoIds));
-        return $st->rowCount();
+        $count = 0;
+        foreach (array_chunk($photoIds, 500) as $chunk) {
+            $st = Database::pdo()->prepare('DELETE FROM photo_categories WHERE category_id = ? AND photo_id IN (' . implode(',', array_fill(0, count($chunk), '?')) . ')');
+            $st->execute(array_merge([$cat], $chunk)); $count += $st->rowCount();
+        }
+        return $count;
+    }
+
+    /** Sustituye en bloque las categorías de cada foto por una única categoría. */
+    public static function replaceAll(array $ids, int $cat): int
+    {
+        if (!$ids) return 0;
+        $pdo = Database::pdo(); $pdo->beginTransaction();
+        try {
+            $del = $pdo->prepare('DELETE FROM photo_categories WHERE photo_id = ?');
+            $ins = $pdo->prepare('INSERT INTO photo_categories (photo_id, category_id, pos) VALUES (?, ?, 0)');
+            foreach ($ids as $id) { $del->execute([$id]); $ins->execute([$id, $cat]); }
+            $pdo->commit();
+        } catch (\Throwable $e) { $pdo->rollBack(); throw $e; }
+        return count($ids);
+    }
+
+    public static function clearAll(array $ids): int
+    {
+        if (!$ids) return 0;
+        $count = 0;
+        foreach (array_chunk($ids, 500) as $chunk) {
+            $st = Database::pdo()->prepare('DELETE FROM photo_categories WHERE photo_id IN (' . implode(',', array_fill(0, count($chunk), '?')) . ')');
+            $st->execute($chunk); $count += $st->rowCount();
+        }
+        return $count;
     }
 
     /** Pasa las fotos de $from a $to (en la misma posición; si ya tenían $to, solo se les quita $from). Devuelve cuántas fotos cambiaron. */
