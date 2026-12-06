@@ -8,8 +8,8 @@
   --mn-fold-fade:.72s;
 }
 .mnp.rv-libro.is-open{
-  --mn-peel:var(--mn-peel-full,220vmax);
-  --mn-fold-width:clamp(48px,7vw,92px);
+  --mn-peel:calc(var(--mn-peel-full,220vmax) + var(--mn-fold-width));
+  --mn-fold-width:clamp(106px,17vmin,218px);
 }
 .mnp.rv-libro .mnp-sheet{
   background:radial-gradient(circle at 100% 0,#211b18 0%,#0d0c0d 50%,#09090a 100%);
@@ -26,18 +26,16 @@
     100% calc(var(--mn-peel) - var(--mn-fold-width)),
     100% var(--mn-peel)
   );
-  background:linear-gradient(45deg,#161412 0%,#40372d 24%,#c2a77e 47%,#f0dfb8 53%,#8d7759 67%,#211c18 100%);
-  filter:drop-shadow(-12px 12px 16px rgba(0,0,0,.8));
-  opacity:1;
-  transition:clip-path var(--mn-fold-time) cubic-bezier(.22,1,.36,1),opacity .18s;
+  /* La normal al pliegue apunta hacia arriba y a la derecha. El degradado
+     viaja con la arista para conservar su volumen al abrir y al cerrar. */
+  transition:clip-path var(--mn-fold-time) cubic-bezier(.22,1,.36,1);
 }
-.mnp.rv-libro .mnp-book-fold::after{
-  content:"";position:absolute;inset:0;
-  background:repeating-linear-gradient(45deg,transparent 0 15px,rgba(0,0,0,.14) 18px,rgba(255,235,194,.19) 31px,transparent 43px);
-}
-.mnp.rv-libro.is-open .mnp-book-fold{
-  opacity:0;
-  transition-delay:0s,var(--mn-fold-fade);
+.mnp.rv-libro .mnp-book-fold::before{
+  content:"";position:absolute;top:0;left:calc(100% - var(--mn-peel));
+  width:200vmax;height:calc(var(--mn-fold-width) * .707107);
+  transform-origin:0 0;transform:rotate(45deg) translateY(-100%);
+  background:linear-gradient(to top,#211c16,#625440 9%,#bca583 25%,#e1d1b3 45%,#faf0dc 63%,#eee1c8 72%,#c3ad8b 85%,#72624e 97%,#e6d7bd);
+  transition:left var(--mn-fold-time) cubic-bezier(.22,1,.36,1),height var(--mn-fold-time) cubic-bezier(.22,1,.36,1);
 }
 .mnp.rv-libro .mnp-item{opacity:0;transform:translateY(14px);transition:opacity .32s,transform .42s var(--mn-e)}
 .mnp.rv-libro.is-open .mnp-item{opacity:1;transform:none;transition-delay:calc(.34s + var(--i,0)*45ms)}
