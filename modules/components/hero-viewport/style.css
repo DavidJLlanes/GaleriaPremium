@@ -1,0 +1,8 @@
+/* En móvil, la portada ocupa la pantalla completa. El fondo se prolonga hasta el borde
+   de la PWA de iOS, pero el indicador de scroll queda dentro de la parte visible. */
+@media(max-width:700px), (max-height:500px) and (pointer:coarse){
+  body.is-home main > [data-hero]:not(.hx-expand){height:var(--home-hero-height,100dvh);min-height:var(--home-hero-height,100dvh)}
+  body.is-home main > [data-hero] .scrollhint{bottom:calc(2rem + var(--home-hero-extra,0px))}
+  body.is-home main > .hx-expand{height:var(--home-hero-height,100dvh);min-height:var(--home-hero-height,100dvh);--p:1}
+  body.is-home main > .hx-expand .hxs-sticky{height:var(--home-hero-height,100dvh)}
+}

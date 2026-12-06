@@ -91,6 +91,8 @@
 
 52. **Editor de reencuadre premium y legible**: el sombreado exterior del recorte queda confinado a la foto y nunca oscurece el título, las instrucciones ni los botones del modal. El zoom, los ajustes y el guardado ofrecen estados claros, y los controles mantienen contraste y tamaño táctil cómodos en móvil.
 
+53. **Portada a pantalla completa en móvil**: cualquier diseño hero debe ocupar el alto visible completo en móviles, sin dejar asomar la siguiente sección al pie en una web app instalada. En iPhone, compensar solo la posible franja residual del viewport de la PWA y conservar el indicador de scroll y los botones dentro de la parte visible.
+
 ## Arquitectura (cómo cumplir la regla 8)
 ```
 modules/<tipo>/<nombre>/{view.php, style.css, script.js, module.php}
