@@ -87,6 +87,8 @@
 
 50. **Gestión de fotos, galerías y sliders**: en Fotos, filtrar «Sin categoría» y realizar cambios masivos de categorías, incluidos filtros de varias páginas; mantener la numeración de galerías de la portada conforme al orden visual aunque haya sliders intercalados; ofrecer un arrastre estable para ordenar galerías; limitar el tamaño de las imágenes en la lista de administración de sliders; permitir reencuadrar individualmente todas las fotos de un slider, incluida la primera, sin modificar su proporción salvo con la acción expresa «Cambiar proporción».
 
+51. **Zona segura de la web app en iPhone**: en modo instalado, la barra superior y los controles deben quedar por debajo del reloj y la Dynamic Island. Respetar `safe-area-inset-top` sin mover el fondo de la portada ni tapar el contenido del menú; aplicar el mismo cuidado al panel de administración.
+
 ## Arquitectura (cómo cumplir la regla 8)
 ```
 modules/<tipo>/<nombre>/{view.php, style.css, script.js, module.php}
