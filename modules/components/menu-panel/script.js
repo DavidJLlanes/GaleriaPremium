@@ -2,10 +2,6 @@
 (() => {
   const btn = document.getElementById('mnBtn'), panel = document.getElementById('mnPanel'); if (!btn || !panel) return;
   const root = document.documentElement, items = () => [...panel.querySelectorAll('a[href]')];
-  const book = panel.classList.contains('rv-libro');
-  const updateFold = () => {
-    if (book) panel.style.setProperty('--mn-peel-full', Math.ceil(innerWidth + innerHeight + 4) + 'px');
-  };
   let open = false;
   const place = () => {
     const header = btn.closest('.hdr');
@@ -13,7 +9,7 @@
   };
   const set = (on) => {
     if (on === open) return; open = on;
-    if (on) { place(); updateFold(); }
+    if (on) place();
     btn.setAttribute('aria-expanded', on ? 'true' : 'false');
     btn.setAttribute('aria-label', on ? 'Cerrar menú' : 'Abrir menú de galerías y pases');
     panel.classList.toggle('is-open', on); root.classList.toggle('mn-lock', on);
@@ -22,8 +18,7 @@
     else { panel.setAttribute('inert', ''); if (panel.contains(document.activeElement)) btn.focus({ preventScroll: true }); }
   };
   btn.addEventListener('click', () => set(!open));
-  addEventListener('resize', () => { updateFold(); if (open) place(); }, { passive: true });
-  updateFold();
+  addEventListener('resize', () => { if (open) place(); }, { passive: true });
   btn.closest('.hdr')?.addEventListener('transitionend', () => { if (open) place(); });
   panel.addEventListener('click', (e) => {
     if (e.target.closest('[data-mn-close]')) { set(false); return; }

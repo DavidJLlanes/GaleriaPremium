@@ -1,47 +1,16 @@
-/* La página está completamente cerrada hasta pulsar el botón. El panel aparece
-   desde la esquina superior derecha y la banda sigue el borde del doblez. */
-.mnp.rv-libro{
-  --mn-t:.95s;
-  --mn-peel:0px;
-  --mn-fold-width:0px;
-  --mn-fold-time:.9s;
-  --mn-fold-fade:.72s;
-}
-.mnp.rv-libro.is-open{
-  --mn-peel:calc(var(--mn-peel-full,220vmax) + var(--mn-fold-width));
-  --mn-fold-width:clamp(106px,17vmin,218px);
-}
+.mnp.rv-libro{--mn-t:1s}
+.mnp.rv-libro.mn-speed-suave{--mn-t:1.45s}
+.mnp.rv-libro.mn-speed-rapida{--mn-t:.45s}
 .mnp.rv-libro .mnp-sheet{
-  background:radial-gradient(circle at 100% 0,#211b18 0%,#0d0c0d 50%,#09090a 100%);
-  clip-path:polygon(calc(100% - var(--mn-peel)) 0,100% 0,100% var(--mn-peel));
-  transition:clip-path var(--mn-fold-time) cubic-bezier(.22,1,.36,1);
+  z-index:1;
+  background:radial-gradient(circle at 88% 8%,#211d1a,#0c0b0d 62%);
+  clip-path:polygon(100% 0,100% 0,100% 0);
+  transition:none!important;
 }
-/* El reverso tiene una cara ancha con canto iluminado y una sombra propia.
-   Desaparece al acabar la apertura, sin dejar una esquina encima del menú. */
 .mnp.rv-libro .mnp-book-fold{
-  position:absolute;inset:0;z-index:2;pointer-events:none;
-  clip-path:polygon(
-    calc(100% - var(--mn-peel)) 0,
-    calc(100% - var(--mn-peel) + var(--mn-fold-width)) 0,
-    100% calc(var(--mn-peel) - var(--mn-fold-width)),
-    100% var(--mn-peel)
-  );
-  /* La normal al pliegue apunta hacia arriba y a la derecha. El degradado
-     viaja con la arista para conservar su volumen al abrir y al cerrar. */
-  transition:clip-path var(--mn-fold-time) cubic-bezier(.22,1,.36,1);
+  position:absolute;inset:0;width:100%;height:100%;z-index:2;
+  overflow:visible;pointer-events:none;
 }
-.mnp.rv-libro .mnp-book-fold::before{
-  content:"";position:absolute;top:0;left:calc(100% - var(--mn-peel));
-  width:200vmax;height:calc(var(--mn-fold-width) * .707107);
-  transform-origin:0 0;transform:rotate(45deg) translateY(-100%);
-  background:linear-gradient(to top,#211c16,#625440 9%,#bca583 25%,#e1d1b3 45%,#faf0dc 63%,#eee1c8 72%,#c3ad8b 85%,#72624e 97%,#e6d7bd);
-  transition:left var(--mn-fold-time) cubic-bezier(.22,1,.36,1),height var(--mn-fold-time) cubic-bezier(.22,1,.36,1);
-}
-.mnp.rv-libro .mnp-item{opacity:0;transform:translateY(14px);transition:opacity .32s,transform .42s var(--mn-e)}
-.mnp.rv-libro.is-open .mnp-item{opacity:1;transform:none;transition-delay:calc(.34s + var(--i,0)*45ms)}
-.mnp.rv-libro.mn-speed-suave{--mn-fold-time:1.35s;--mn-fold-fade:1.08s}
-.mnp.rv-libro.mn-speed-rapida{--mn-fold-time:.36s;--mn-fold-fade:.26s}
-@media(prefers-reduced-motion:reduce){
-  .mnp.rv-libro{--mn-fold-time:.01s;--mn-fold-width:0px}
-  .mnp.rv-libro .mnp-book-fold{opacity:0!important;transition:none!important}
-}
+.mnp.rv-libro .mnp-item{opacity:0;transform:translateY(16px);transition:opacity .4s,transform .6s var(--mn-e)}
+.mnp.rv-libro.is-open .mnp-item{opacity:1;transform:none;transition-delay:calc(.26s + var(--i,0)*45ms)}
+@media(prefers-reduced-motion:reduce){.mnp.rv-libro .mnp-book-fold{display:none}}
