@@ -1,1 +1,52 @@
-.mnp.rv-libro{--mn-t:1.05s;perspective:1200px}.mnp.rv-libro .mnp-sheet{clip-path:polygon(100% 0,100% 0,100% 0,100% 0);transform-origin:100% 0;filter:brightness(.65);transition:clip-path 1s var(--mn-e),filter .9s}.mnp.rv-libro.is-open .mnp-sheet{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);filter:none}.mnp.rv-libro .mnp-sheet::before{content:"";position:absolute;right:0;top:0;width:min(22vw,140px);aspect-ratio:1;background:linear-gradient(225deg,rgba(216,179,106,.24),transparent 55%);pointer-events:none}.mnp.rv-libro .mnp-item{opacity:0;transform:translate(20px,-12px);transition:opacity .35s,transform .45s}.mnp.rv-libro.is-open .mnp-item{opacity:1;transform:none;transition-delay:calc(.32s + var(--i,0)*45ms)}
+/* La región triangular descubre el menú bajo una esquina plegada. La diagonal se calcula en JS
+   según el viewport, para que también cubra la esquina opuesta en pantallas altas. */
+.mnp.rv-libro{
+  --mn-t:.95s;
+  --mn-peel:clamp(76px,18vw,96px);
+  --mn-fold-time:.9s;
+  visibility:visible;
+  transition:none;
+}
+.mnp.rv-libro.is-peek{--mn-peel:clamp(108px,25vw,132px)}
+.mnp.rv-libro.is-open{--mn-peel:var(--mn-peel-full,220vmax)}
+.mnp.rv-libro .mnp-sheet{
+  background:radial-gradient(circle at 100% 0, #201b18 0%, #0c0b0c 54%, #09090a 100%);
+  clip-path:polygon(calc(100% - var(--mn-peel)) 0,100% 0,100% var(--mn-peel));
+  transition:clip-path var(--mn-fold-time) cubic-bezier(.22,1,.36,1);
+}
+/* El reverso es un objeto visual distinto del panel: luz cálida en el canto y sombra
+   sobre la página. No tapa la cabecera ni captura clics. */
+.mnp.rv-libro .mnp-curl{
+  display:block;
+  position:absolute;
+  top:0;right:0;
+  width:min(var(--mn-peel),150px);
+  height:min(var(--mn-peel),150px);
+  z-index:2;
+  pointer-events:none;
+  filter:drop-shadow(-8px 9px 10px rgba(0,0,0,.7));
+  opacity:1;
+  transition:width var(--mn-fold-time) cubic-bezier(.22,1,.36,1),height var(--mn-fold-time) cubic-bezier(.22,1,.36,1),opacity .24s;
+}
+.mnp.rv-libro .mnp-curl::before{
+  content:"";position:absolute;inset:0;
+  clip-path:polygon(0 0,100% 0,100% 100%);
+  background:linear-gradient(225deg,#171514 0%,#554b3c 43%,#aa9470 52%,#3b342c 66%,#161413 100%);
+}
+.mnp.rv-libro .mnp-curl::after{
+  content:"";position:absolute;inset:0;
+  clip-path:polygon(0 0,100% 100%,100% 86%,14% 0);
+  background:linear-gradient(135deg,rgba(0,0,0,.55),rgba(216,179,106,.22) 50%,transparent 80%);
+}
+.mnp.rv-libro.is-open .mnp-curl{opacity:0;transition-delay:0s,0s,.4s}
+.mnp.rv-libro:not(.is-open) .mnp-curl{transition-delay:0s,0s,.18s}
+.mnp.rv-libro .mnp-item{opacity:0;transform:translateY(14px);transition:opacity .32s,transform .42s var(--mn-e)}
+.mnp.rv-libro.is-open .mnp-item{opacity:1;transform:none;transition-delay:calc(.34s + var(--i,0)*45ms)}
+.mnp.rv-libro.mn-speed-suave{--mn-fold-time:1.35s}
+.mnp.rv-libro.mn-speed-rapida{--mn-fold-time:.36s}
+.mnp.rv-libro.mn-speed-rapida.is-open .mnp-curl{transition-delay:0s,0s,.18s}
+@media(prefers-reduced-motion:reduce){
+  .mnp.rv-libro{--mn-fold-time:.01s;--mn-peel:0px}
+  .mnp.rv-libro.is-open{--mn-peel:var(--mn-peel-full,220vmax)}
+  .mnp.rv-libro .mnp-curl{opacity:0!important;transition:none!important}
+}

@@ -1,1 +1,1 @@
-<?php return ['label' => 'Hoja de un libro', 'desc' => 'Una hoja nace en la esquina superior derecha y se despliega sobre la página.', 'icon' => '<path d="M6 4h52v32H6z"/><path d="M12 12h40M12 20h30M12 28h36" stroke="#111" stroke-width="2"/>' ];
+<?php return ['label' => 'Hoja de libro', 'desc' => 'La esquina superior derecha se levanta: aparece el reverso de la hoja y el menú se revela bajo el doblez.', 'icon' => '<path d="M5 5h54v30H5z" fill-opacity=".32"/><path d="M40 5h19v19L40 5z"/><path d="M12 17h27M12 24h21" stroke="currentColor" stroke-width="2"/>' ];

@@ -1,11 +1,22 @@
-<?php /* Menú «Con vista previa». Datos: $galleries, $current. */ use App\Models\Photo; ?>
+<?php /* La vista previa ocupa una columna propia: nunca pertenece al enlace animado. */
+use App\Models\Photo;
+use App\Services\SiteMenu; ?>
 <div class="mv">
     <ul class="mv-list">
         <?php foreach ($galleries as $i => $g): ?>
-            <li><a class="mnp-item mv-a" style="--i:<?= (int) $i ?>" href="<?= e(\App\Services\SiteMenu::url($g)) ?>"<?= ($g['kind'] ?? 'gallery') !== 'slider' && $g['slug'] === $current ? ' aria-current="page"' : '' ?>>
-                <span><span class="mv-t"><?= e($g['title']) ?></span><span class="mn-kind"><?= e(\App\Services\SiteMenu::label($g)) ?></span></span><span class="mv-n"><?= (int) $g['photo_count'] ?></span>
-                <?php if ($g['cover']): ?><img class="mv-p" src="<?= e(Photo::thumbUrl($g['cover'])) ?>" alt="" width="<?= (int) $g['cover_w'] ?>" height="<?= (int) $g['cover_h'] ?>" loading="lazy"><?php endif; ?>
+            <li><a class="mnp-item mv-a<?= $i === 0 ? ' is-active' : '' ?>" style="--i:<?= (int) $i ?>" data-mv-preview="<?= (int) $i ?>" href="<?= e(SiteMenu::url($g)) ?>"<?= ($g['kind'] ?? 'gallery') !== 'slider' && $g['slug'] === $current ? ' aria-current="page"' : '' ?>>
+                <span class="mv-index"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
+                <span class="mv-copy"><span class="mv-t"><?= e($g['title']) ?></span><span class="mv-kind"><?= e(SiteMenu::label($g)) ?></span></span>
+                <span class="mv-count"><?= (int) $g['photo_count'] ?></span>
             </a></li>
         <?php endforeach; ?>
     </ul>
+    <div class="mv-stage" aria-hidden="true">
+        <?php foreach ($galleries as $i => $g): ?>
+            <div class="mv-shot<?= $i === 0 ? ' is-active' : '' ?>" data-mv-shot="<?= (int) $i ?>">
+                <?php if ($g['cover']): ?><img src="<?= e(Photo::thumbUrl($g['cover'])) ?>" alt="" <?= $i < 2 ? 'loading="eager"' : 'loading="lazy"' ?> width="<?= (int) $g['cover_w'] ?>" height="<?= (int) $g['cover_h'] ?>"><?php endif; ?>
+                <div class="mv-caption"><small><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?> / <?= e(SiteMenu::label($g)) ?></small><span><?= e($g['title']) ?></span></div>
+            </div>
+        <?php endforeach; ?>
+    </div>
 </div>
