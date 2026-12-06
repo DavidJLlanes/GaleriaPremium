@@ -16,6 +16,7 @@ final class HeroController
         Page::render('pages/admin-hero', [
             'heroes'    => Module::all('heroes'),
             'optVals'   => array_combine($ks = array_keys(Module::all('heroes')), array_map([HeroOptions::class, 'values'], $ks)),
+            'heroOn'    => Setting::get('hero_off') !== '1',
             'type'      => Setting::get('hero_type', 'gallery'),
             'source'    => Setting::get('hero_source', (Module::meta('heroes/' . Setting::get('hero_type', 'gallery'))['photos'] ?? 'many') === 'one' ? 'custom' : 'gallery'),
             'galleryId' => (int) Setting::get('hero_gallery_id', '0'),
@@ -37,6 +38,9 @@ final class HeroController
         $ids = array_map(fn ($r) => (string) $r['id'], Photo::findMany(array_filter(explode(',', (string) ($_POST['hero_photo_ids'] ?? '')), 'strlen')));
         if ((Module::meta("heroes/$type")['photos'] ?? 'many') === 'one') $ids = array_slice($ids, 0, 1);
 
+        Setting::set('hero_off', empty($_POST['hero_on']) ? '1' : '0');
+        Setting::set('site_header_home', empty($_POST['site_header_home']) ? '0' : '1');
+        Setting::set('site_header_pages', empty($_POST['site_header_pages']) ? '0' : '1');
         Setting::set('hero_type', $type);
         Setting::set('hero_source', $source);
         Setting::set('hero_gallery_id', (string) (int) ($_POST['hero_gallery_id'] ?? 0));

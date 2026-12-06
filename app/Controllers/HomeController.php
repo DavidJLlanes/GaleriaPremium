@@ -30,6 +30,7 @@ final class HomeController
     {
         $type = Setting::get('hero_type', 'gallery');
         if (!Module::exists("heroes/$type")) $type = 'gallery';
+        if (Setting::get('hero_off') === '1' && Module::exists('heroes/ninguno')) $type = 'ninguno';   // Admin → Portada: «Mostrar la sección de portada» desactivado
         $mode = Module::meta("heroes/$type")['photos'] ?? 'many';       // none | one | many (module.php del hero)
 
         $custom = array_filter(explode(',', Setting::get('hero_photo_ids')), 'strlen');

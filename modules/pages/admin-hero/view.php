@@ -5,9 +5,17 @@ foreach ($photos as $p) $byGallery[$p['gallery_title']][] = $p; ?>
 <p class="pnl-sub">La sección grande con la que empieza tu web. En orden: el tipo (y sus ajustes), las fotos y su ritmo, y el botón. El título y el eslogan se editan en <a href="/admin/sitio">Sitio → Identidad</a>.</p>
 
 <?php $modes = array_map(fn ($m) => $m['photos'] ?? 'many', $heroes); $withInterval = array_keys(array_filter($heroes, fn ($m) => !empty($m['interval']))); $hints = array_filter(array_map(fn ($m) => $m['photo_hint'] ?? '', $heroes)); ?>
-<form method="post" action="/admin/portada" id="heroForm" data-type="<?= e($type) ?>" data-modes="<?= e(json_encode($modes)) ?>" data-intervals="<?= e(json_encode($withInterval)) ?>" data-hints="<?= e(json_encode($hints, JSON_UNESCAPED_UNICODE)) ?>">
+<form method="post" action="/admin/portada" id="heroForm" class="<?= $heroOn ? '' : 'hr-off' ?>" data-type="<?= e($type) ?>" data-modes="<?= e(json_encode($modes)) ?>" data-intervals="<?= e(json_encode($withInterval)) ?>" data-hints="<?= e(json_encode($hints, JSON_UNESCAPED_UNICODE)) ?>">
     <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
     <input type="hidden" name="hero_photo_ids" id="heroIds" value="<?= e($ids) ?>">
+
+    <section class="pnl-card hr-top">
+        <h2>Qué se muestra al entrar</h2>
+        <label class="pnl-check"><input type="checkbox" name="hero_on" id="heroOn" <?= $heroOn ? 'checked' : '' ?>><span>Mostrar la <b>sección de portada</b> (si la quitas, la web empieza directamente por las galerías)</span></label>
+        <label class="pnl-check"><input type="checkbox" name="site_header_home" <?= \App\Services\Site::on('header_home') ? 'checked' : '' ?>><span>Mostrar la <b>barra superior</b> (logo y menú) en la portada</span></label>
+        <label class="pnl-check"><input type="checkbox" name="site_header_pages" <?= \App\Services\Site::on('header_pages') ? 'checked' : '' ?>><span>Mostrar la barra superior en el resto de páginas</span></label>
+        <p class="pnl-hint">Los colores, la marca y el menú de la barra se ajustan en <a href="/admin/menu">Barra y menú</a>. Si ocultas la portada, se recuerdan sus ajustes por si la vuelves a activar.</p>
+    </section>
 
     <section class="pnl-card">
         <h2>Tipo de portada</h2>
