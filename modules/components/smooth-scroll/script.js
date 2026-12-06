@@ -35,6 +35,12 @@
   // Cambios que no vienen de la rueda (teclado, barra de scroll, enlaces): el objetivo se sincroniza
   addEventListener('scroll', () => { if (!own && !raf) { target = cur = scrollY; } }, { passive: true });
   addEventListener('resize', () => { target = clamp(target); });
+  addEventListener('ss:navigate', (e) => {
+    e.preventDefault();
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0; last = 0; cur = scrollY;
+    target = clamp(e.detail.top); go();
+  });
   // Enlaces a #ancla: se animan con el mismo motor
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href*="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;

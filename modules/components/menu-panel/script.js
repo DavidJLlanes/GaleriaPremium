@@ -25,7 +25,28 @@
   addEventListener('resize', () => { updateFold(); if (open) place(); }, { passive: true });
   updateFold();
   btn.closest('.hdr')?.addEventListener('transitionend', () => { if (open) place(); });
-  panel.addEventListener('click', (e) => { if (e.target.closest('[data-mn-close]')) set(false); else if (e.target.closest('a[href]')) set(false); });
+  panel.addEventListener('click', (e) => {
+    if (e.target.closest('[data-mn-close]')) { set(false); return; }
+    const link = e.target.closest('a[href]');
+    if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const destination = new URL(link.href, location.href);
+    if (destination.origin !== location.origin) return;
+    e.preventDefault();
+    const samePage = destination.pathname === location.pathname;
+    const id = samePage && destination.hash ? decodeURIComponent(destination.hash.slice(1)) : '';
+    const section = id ? document.getElementById(id) : null;
+    set(false);
+    if (!section) { location.assign(destination.href); return; }
+    history.pushState(null, '', destination.pathname + destination.hash);
+    const header = btn.closest('.hdr');
+    const offset = (header?.getBoundingClientRect().bottom || 0) + 16;
+    const top = Math.max(0, section.getBoundingClientRect().top + scrollY - offset);
+    const navigation = new CustomEvent('ss:navigate', { detail: { top }, cancelable: true });
+    dispatchEvent(navigation);
+    if (!navigation.defaultPrevented) {
+      scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  });
   addEventListener('keydown', (e) => {
     if (!open) return;
     if (e.key === 'Escape') { set(false); return; }

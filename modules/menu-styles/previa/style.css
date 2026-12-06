@@ -10,6 +10,8 @@
 .mv-a:hover .mv-t,.mv-a:focus-visible .mv-t{transform:translateX(.2rem)}
 .mv-a.is-active .mv-index{color:var(--accent)}
 .mv-stage{position:relative;width:100%;aspect-ratio:4/5;max-height:min(65dvh,540px);overflow:hidden;border-radius:12px;background:linear-gradient(145deg,#22201d,#0d0d0e);box-shadow:0 20px 70px rgba(0,0,0,.24);isolation:isolate}
+.mv-stage{display:block;cursor:pointer}
+.mv-stage:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .mv-shot{position:absolute;inset:0;opacity:0;transform:scale(1.035);transition:opacity .55s ease,transform .9s var(--mn-e);pointer-events:none}
 .mv-shot.is-active{opacity:1;transform:none;z-index:1}
 .mv-shot img{display:block;width:100%;height:100%;object-fit:cover}
