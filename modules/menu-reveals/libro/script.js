@@ -31,9 +31,6 @@
     return result;
   };
 
-  const path = points => points.length < 3 ? '' :
-    `M ${points.map(point => `${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' L ')} Z`;
-
   function draw(value) {
     progress = value;
     const width = innerWidth, height = innerHeight;
@@ -47,28 +44,34 @@
     }
 
     const peeled = clip([{ x:0,y:0 },{ x:width,y:0 },{ x:width,y:height },{ x:0,y:height }],width,distance);
-    const reflected = peeled.map(point => ({ x: point.y + width - distance, y: point.x - width + distance }));
-    const shape = path(reflected);
-    shadow.setAttribute('d', shape);
-    flap.setAttribute('d', shape);
-
     const ends = peeled.filter(point => Math.abs(point.x - point.y - width + distance) < 1);
     if (ends.length < 2) {
+      shadow.setAttribute('d', ''); flap.setAttribute('d', '');
       edge.setAttribute('d', ''); crease.setAttribute('d', ''); sheen.setAttribute('d', '');
       return;
     }
     const a = ends[0], b = ends[1];
-    const arch = Math.sin(Math.PI * value) * Math.min(42, distance * .12);
-    const midX = (a.x + b.x) / 2 + arch / Math.SQRT2;
-    const midY = (a.y + b.y) / 2 - arch / Math.SQRT2;
-    const line = `M ${a.x} ${a.y} Q ${midX} ${midY} ${b.x} ${b.y}`;
-    edge.setAttribute('d', line); crease.setAttribute('d', line);
-    sheen.setAttribute('d', `M ${a.x - 12} ${a.y + 12} Q ${midX - 12} ${midY + 12} ${b.x - 12} ${b.y + 12}`);
+    const normal = 1 / Math.SQRT2;
+    const radius = Math.min(86, distance * .28);
+    const arch = Math.sin(Math.PI * value) * Math.min(16, radius * .22);
     const mid = { x:(a.x+b.x)/2, y:(a.y+b.y)/2 };
-    const depth = Math.min(220, distance * .55);
-    light.setAttribute('x1', mid.x + 12); light.setAttribute('y1', mid.y - 12);
-    light.setAttribute('x2', mid.x - depth / Math.SQRT2);
-    light.setAttribute('y2', mid.y + depth / Math.SQRT2);
+    const near = { x:mid.x + arch * normal, y:mid.y - arch * normal };
+    const farA = { x:a.x + radius * normal, y:a.y - radius * normal };
+    const farB = { x:b.x + radius * normal, y:b.y - radius * normal };
+    const farMid = { x:mid.x + (radius + arch * .35) * normal, y:mid.y - (radius + arch * .35) * normal };
+    const shape = `M ${a.x} ${a.y} Q ${near.x} ${near.y} ${b.x} ${b.y} ` +
+      `L ${farB.x} ${farB.y} Q ${farMid.x} ${farMid.y} ${farA.x} ${farA.y} Z`;
+    shadow.setAttribute('d', shape);
+    flap.setAttribute('d', shape);
+    crease.setAttribute('d', `M ${a.x} ${a.y} Q ${near.x} ${near.y} ${b.x} ${b.y}`);
+    edge.setAttribute('d', `M ${farA.x} ${farA.y} Q ${farMid.x} ${farMid.y} ${farB.x} ${farB.y}`);
+    const highlight = radius * .65;
+    sheen.setAttribute('d', `M ${a.x + highlight * normal} ${a.y - highlight * normal} ` +
+      `Q ${near.x + highlight * normal} ${near.y - highlight * normal} ` +
+      `${b.x + highlight * normal} ${b.y - highlight * normal}`);
+    light.setAttribute('x1', mid.x); light.setAttribute('y1', mid.y);
+    light.setAttribute('x2', mid.x + radius * normal);
+    light.setAttribute('y2', mid.y - radius * normal);
   }
 
   function animate(to) {
