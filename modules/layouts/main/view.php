@@ -4,7 +4,7 @@ $fx = Effects::values();
 if ($fx['lqip'] === '1') Module::use('components/photo-load');
 if ($fx['transition'] === '1' && empty($noPageTransition)) Module::use('components/page-transition');
 $iv = !empty($isHome) && !isset($_GET['cards_preview']) && !isset($_GET['footer_preview']) && !isset($_GET['menu_preview']) && ($tmp = Intro::values())['enabled'] === '1' ? $tmp : null;   // pantalla de entrada (solo portada)
-$galleries = $showHeader ? Gallery::published() : []; $m = SiteMenu::values(); ?>
+$galleries = $showHeader ? Gallery::homeItems() : []; $m = SiteMenu::values(); ?>
 <!doctype html>
 <html lang="<?= e(Site::get('lang')) ?>">
 <head>

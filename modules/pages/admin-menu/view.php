@@ -1,9 +1,8 @@
-<?php use App\Core\Module; use App\Services\{Csrf, ModuleOptions, SiteMenu};
-$titles = ['icon' => 'Icono del botón («hamburguesa»)', 'reveal' => 'Efecto de despliegue', 'style' => 'Diseño del menú'];
+<?php use App\Services\{Csrf, SiteMenu};
 $chk = static fn (string $k) => ($f[$k] ?? '') === '1' ? 'checked' : '';
 $qs = http_build_query(['menu_preview' => 1, 'menu_open' => 1, 'mi' => $m['icon'], 'mr' => $m['reveal'], 'ms' => $m['style']]); ?>
-<h1>Barra y menú</h1>
-<p class="pnl-sub">La barra superior de la web (nombre o logo y botón «Galerías») y el menú que abre con tus galerías publicadas. Abajo, en orden: la barra, el botón, cómo se despliega y cómo se ve el menú.</p>
+<h1>Barra superior</h1>
+<p class="pnl-sub">Personaliza la marca y los colores de la barra superior. Los estilos y aperturas están en <a href="/admin/configuracion-menu">Configuración del menú</a>.</p>
 
 <form method="post" action="/admin/menu" id="menuForm" data-base="/?">
     <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
@@ -11,7 +10,7 @@ $qs = http_build_query(['menu_preview' => 1, 'menu_open' => 1, 'mi' => $m['icon'
     <section class="pnl-card mn-prevcard">
         <h2>Vista previa</h2>
         <iframe class="mn-prev" id="mnPrev" title="Vista previa del menú" src="/?<?= e($qs) ?>" loading="eager"></iframe>
-        <p class="pnl-hint">Es tu web de verdad (con el menú abierto). Cada cambio que hagas abajo se aplica aquí al instante; usa el botón del menú para cerrarlo y volver a abrirlo. Los ajustes propios de cada diseño se ven al guardar.</p>
+        <p class="pnl-hint">La vista previa muestra los ajustes guardados. Guarda los cambios de la barra para verlos aquí; puedes cerrar y abrir el menú con su botón.</p>
     </section>
 
     <section class="pnl-card">
@@ -40,21 +39,8 @@ $qs = http_build_query(['menu_preview' => 1, 'menu_open' => 1, 'mi' => $m['icon'
         <p class="pnl-hint">El tinte pinta la silueta del logo con el color elegido: funciona con logos de fondo transparente (PNG/WebP). Con un logo de fondo opaco saldría un rectángulo de color. Los colores se ven en la vista previa al guardar.</p>
     </section>
 
-    <?php foreach ($kinds as $k => $mods): ?>
-        <section class="pnl-card">
-            <h2><?= e($titles[$k]) ?></h2>
-            <?= Module::render('components/style-picker', ['styles' => $mods, 'name' => "menu_$k", 'selected' => $m[$k]]) ?>
-        </section>
-    <?php endforeach; ?>
+    <p class="pnl-hint">El diseño, el botón y la apertura se eligen en <a href="/admin/configuracion-menu">Configuración del menú</a>.</p>
 
-    <?php foreach ($kinds as $k => $mods): foreach ($mods as $id => $mm): if (empty($mm['options'])) continue; ?>
-        <section class="pnl-card" data-opts-kind="<?= e($k) ?>" data-opts-id="<?= e($id) ?>" hidden>
-            <h2>Ajustes: «<?= e($mm['label']) ?>»</h2>
-            <?= Module::render('components/option-fields', ['spec' => $mm['options'], 'values' => $id === $m[$k] ? $m['opts'][$k] : ModuleOptions::values(SiteMenu::KINDS[$k], $id, "menu_{$k}_opt"), 'name' => "opt_{$k}[$id]"]) ?>
-        </section>
-    <?php endforeach; endforeach; ?>
-    <p class="pnl-hint">La tipografía del menú se elige en <a href="/admin/sitio">Sitio → Tipografías</a>: «Menú y etiquetas» (textos pequeños) y «Títulos de galerías» (nombres grandes). El menú muestra tus galerías publicadas, en el orden del panel Galerías.</p>
-
-    <button class="pnl-btn">Guardar barra y menú</button>
+    <button class="pnl-btn">Guardar barra</button>
     <a class="pnl-btn is-ghost" href="/" target="_blank" rel="noopener" style="margin-left:.5rem">Ver la web ↗</a>
 </form>

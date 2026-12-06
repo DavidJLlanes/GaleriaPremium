@@ -5,6 +5,16 @@
 .mnp-back{position:absolute;inset:0}
 .mnp-sheet{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--mn-bg);scrollbar-width:none}
 .mnp-sheet::-webkit-scrollbar{display:none}
+.sl-sec[id^="slider-"]{scroll-margin-top:calc(6rem + env(safe-area-inset-top,0px))}
+.mnp-sheet{scroll-padding-top:calc(6rem + env(safe-area-inset-top,0px))}
 .mnp-in{container-type:inline-size;min-height:100%;max-width:1100px;margin:0 auto;padding:calc(clamp(5.5rem,14vh,7.5rem) + env(safe-area-inset-top,0px)) var(--pad) calc(3rem + env(safe-area-inset-bottom,0px));display:grid;align-content:center}
+.mnp .mnp-item{min-height:44px;overflow-wrap:anywhere}
+.mnp .mnp-item:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mnp .mn-kind{display:block;font:var(--st-menu,normal) var(--w-menu,400) .62rem/1.3 var(--f-menu);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-top:.25rem}
+.mnp.mn-speed-suave:not(.rv-instantaneo) .mnp-sheet,.mnp.mn-speed-suave:not(.rv-instantaneo) .mnp-item{transition-duration:1.35s!important}
+.mnp.mn-speed-rapida:not(.rv-instantaneo) .mnp-sheet,.mnp.mn-speed-rapida:not(.rv-instantaneo) .mnp-item{transition-duration:.36s!important}
+.mnp.mn-speed-suave:not(.rv-instantaneo){--mn-t:1.45s!important}
+.mnp.mn-speed-rapida:not(.rv-instantaneo){--mn-t:.45s!important}
+.mnp.mn-speed-rapida.is-open:not(.rv-instantaneo) .mnp-item{transition-delay:calc(.08s + var(--i,0)*24ms)!important}
 html.mn-lock{overflow:hidden}
-@media(prefers-reduced-motion:reduce){.mnp,.mnp *,.mnp::before,.mnp::after{transition-duration:.01s!important;transition-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){.mnp[class*=mn-speed]{--mn-t:0s!important}.mnp,.mnp *, .mnp.mn-speed-suave:not(.rv-instantaneo) .mnp-sheet,.mnp.mn-speed-rapida:not(.rv-instantaneo) .mnp-sheet,.mnp.mn-speed-suave:not(.rv-instantaneo) .mnp-item,.mnp.mn-speed-rapida:not(.rv-instantaneo) .mnp-item,.mnp.mn-speed-rapida.is-open:not(.rv-instantaneo) .mnp-item,.mnp[class*=mn-speed].is-open .mnp-item,.mnp::before,.mnp::after{transition-duration:.01s!important;transition-delay:0s!important}}

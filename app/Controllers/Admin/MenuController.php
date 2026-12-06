@@ -22,8 +22,23 @@ final class MenuController
     {
         Auth::guard(); Csrf::verify();
         Site::save($_POST, true);
-        SiteMenu::save($_POST);
-        Flash::set('Barra y menú guardados.');
+        Flash::set('Barra superior guardada.');
         Response::redirect('/admin/menu');
+    }
+
+    public function design(array $p = []): void
+    {
+        Auth::guard();
+        $kinds = [];
+        foreach (SiteMenu::KINDS as $k => $dir) $kinds[$k] = Module::all($dir);
+        Page::render('pages/admin-menu-design', ['m' => SiteMenu::values(), 'kinds' => $kinds], ['title' => 'Configuración del menú', 'nav' => 'menu-design'], 'layouts/admin');
+    }
+
+    public function saveDesign(array $p = []): void
+    {
+        Auth::guard(); Csrf::verify();
+        SiteMenu::save($_POST);
+        Flash::set('Configuración del menú guardada.');
+        Response::redirect('/admin/configuracion-menu');
     }
 }

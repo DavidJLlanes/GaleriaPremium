@@ -9,5 +9,5 @@ $tint = $col('logo'); ?>
         <?php if ($mode !== 'text'): ?><?php if ($tint): /* logo teñido: su silueta (transparencia) hace de máscara sobre el color elegido */ ?><i class="hdr-tint" style="background:<?= e($tint) ?>;-webkit-mask-image:url('<?= e($logo) ?>');mask-image:url('<?= e($logo) ?>')"><?php endif; ?><img class="hdr-logo" src="<?= e($logo) ?>" alt="<?= $mode === 'logo' ? e(Config::get('app.name')) : '' ?>"><?php if ($tint): ?></i><?php endif; ?><?php endif; ?>
         <?php if ($mode !== 'logo'): ?><span><?= e(Config::get('app.name')) ?></span><?php endif; ?>
     </a>
-    <?php if (!empty($galleries)): ?><nav class="hdr-nav" aria-label="Galerías"><?= Module::render('components/menu', ['m' => $m]) ?></nav><?php endif; ?>
+    <?php if (!empty($galleries)): ?><nav class="hdr-nav" aria-label="Galerías y pases fotográficos"><?= Module::render('components/menu', ['m' => $m]) ?></nav><?php endif; ?>
 </header>

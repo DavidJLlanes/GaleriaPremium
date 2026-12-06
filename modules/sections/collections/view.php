@@ -15,7 +15,8 @@ $first = true;
 foreach ($runs as [$type, $data]):
     if ($type === 'slider'):
         $s = Slider::forView($data); $design = Slider::config($data)['design']; ?>
-<section class="sl-sec<?= !empty($data['featured']) ? ' is-feat' : '' ?>"<?= $first ? ' id="galerias"' : '' ?> aria-label="<?= e($data['title']) ?>">
+<section class="sl-sec<?= !empty($data['featured']) ? ' is-feat' : '' ?>" id="slider-<?= (int) $data['id'] ?>" aria-label="<?= e($data['title']) ?>">
+    <?php if ($first): ?><span id="galerias" aria-hidden="true"></span><?php endif; ?>
     <?= Module::render('components/gallery-badge', ['g' => $data]) ?>
     <?= Module::render("sliders/$design", $s) ?>
 </section>

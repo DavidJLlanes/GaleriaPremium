@@ -1,0 +1,1 @@
+<?php return ['label' => 'Galería deslizante', 'desc' => 'El menú entra como una lámina fotográfica.', 'icon' => '<path d="M6 4h52v32H6z"/><path d="M12 12h40M12 20h30M12 28h36" stroke="#111" stroke-width="2"/>' ];

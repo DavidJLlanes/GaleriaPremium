@@ -6,17 +6,27 @@ use App\Core\Module;
 use App\Models\Setting;
 
 /**
- * Menú de galerías de la barra superior (Admin → Barra y menú). Tres piezas intercambiables, cada una en su carpeta de módulos:
+ * Menú de galerías y pases (Admin → Configuración del menú). Tres piezas intercambiables, cada una en su carpeta de módulos:
  *   icono («hamburguesa»)  → modules/menu-icons/<nombre>
  *   efecto de despliegue   → modules/menu-reveals/<nombre>
  *   diseño del menú        → modules/menu-styles/<nombre>
- * Los ítems son las galerías publicadas.
+ * Los ítems son galerías y sliders publicados en el orden de la portada.
  */
 final class SiteMenu
 {
+    public static function url(array $item): string
+    {
+        return ($item['kind'] ?? 'gallery') === 'slider' ? '/#slider-' . (int) $item['id'] : '/galeria/' . rawurlencode((string) $item['slug']);
+    }
+
+    public static function label(array $item): string
+    {
+        return ($item['kind'] ?? 'gallery') === 'slider' ? 'Pase fotográfico' : 'Galería';
+    }
     public const KINDS = ['icon' => 'menu-icons', 'reveal' => 'menu-reveals', 'style' => 'menu-styles'];
     public const DEFAULTS = ['icon' => 'lineas', 'reveal' => 'cortina', 'style' => 'grande'];
     private const QUERY = ['icon' => 'mi', 'reveal' => 'mr', 'style' => 'ms'];
+    public const SPEEDS = ['suave' => 'Suave', 'normal' => 'Normal', 'rapida' => 'Rápida'];
 
     /** Vista previa del panel: solo con sesión de administrador y ?menu_preview=1 (los ajustes se leen de la URL). */
     public static function previewing(): bool { return isset($_GET['menu_preview']) && Auth::check(); }
@@ -31,11 +41,15 @@ final class SiteMenu
             $out[$k] = $v;
             $opts[$k] = ModuleOptions::values($dir, $v, "menu_{$k}_opt");
         }
-        return $out + ['opts' => $opts];
+        $speed = Setting::get('menu_speed');
+        if (self::previewing() && isset($_GET['mv']) && is_string($_GET['mv'])) $speed = $_GET['mv'];
+        return $out + ['opts' => $opts, 'speed' => isset(self::SPEEDS[$speed]) ? $speed : 'normal'];
     }
 
     public static function save(array $post): void
     {
+        $speed = (string) ($post['menu_speed'] ?? 'normal');
+        Setting::set('menu_speed', isset(self::SPEEDS[$speed]) ? $speed : 'normal');
         foreach (self::KINDS as $k => $dir) {
             $v = (string) ($post["menu_$k"] ?? '');
             Setting::set("menu_$k", preg_match('/^[a-z0-9-]+$/', $v) && Module::exists("$dir/$v") ? $v : self::DEFAULTS[$k]);

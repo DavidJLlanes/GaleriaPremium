@@ -48,6 +48,8 @@ $router->get('/admin/efectos',                [$fx = new App\Controllers\Admin\E
 $router->post('/admin/efectos',               [$fx, 'save']);
 $router->get('/admin/menu',                   [$menu = new App\Controllers\Admin\MenuController(), 'show']);
 $router->post('/admin/menu',                  [$menu, 'save']);
+$router->get('/admin/configuracion-menu',     [$menu, 'design']);
+$router->post('/admin/configuracion-menu',    [$menu, 'saveDesign']);
 $router->get('/admin/portada',               [$hero, 'show']);
 $router->post('/admin/portada',              [$hero, 'save']);
 $router->post('/admin/portada/video',        [new App\Controllers\Admin\HeroVideoController(), 'upload']);

@@ -1,0 +1,1 @@
+<?php return ['label' => 'Revelado fotográfico', 'desc' => 'La oscuridad revela poco a poco la imagen y después los enlaces.', 'icon' => '<path d="M6 4h52v32H6z"/><path d="M12 12h40M12 20h30M12 28h36" stroke="#111" stroke-width="2"/>' ];

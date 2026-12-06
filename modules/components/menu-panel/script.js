@@ -11,7 +11,7 @@
     if (on === open) return; open = on;
     if (on) place();
     btn.setAttribute('aria-expanded', on ? 'true' : 'false');
-    btn.setAttribute('aria-label', on ? 'Cerrar galerías' : 'Abrir galerías');
+    btn.setAttribute('aria-label', on ? 'Cerrar menú' : 'Abrir menú de galerías y pases');
     panel.classList.toggle('is-open', on); root.classList.toggle('mn-lock', on);
     dispatchEvent(new Event(on ? 'mn:open' : 'mn:close'));
     if (on) { panel.removeAttribute('inert'); setTimeout(() => { const a = items()[0]; if (a && open) a.focus({ preventScroll: true }); }, 350); }

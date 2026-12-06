@@ -24,7 +24,8 @@ $flash = Flash::pull(); $nav = $nav ?? ''; $bare = $bare ?? false; ?>
         <a href="/admin/categorias" title="Categorías de las fotos y su diseño" class="<?= $nav === 'categorias' ? 'is-on' : '' ?>">Categorías</a>
         <i class="pnl-sep" aria-hidden="true"></i>
         <a href="/admin/entrada" title="1. Pantalla de entrada (solo en la portada)" class="<?= $nav === 'entrada' ? 'is-on' : '' ?>">Entrada</a>
-        <a href="/admin/menu" title="2. Barra superior y menú de galerías" class="<?= $nav === 'menu' ? 'is-on' : '' ?>">Barra y menú</a>
+        <a href="/admin/menu" title="2. Barra superior" class="<?= $nav === 'menu' ? 'is-on' : '' ?>">Barra</a>
+        <a href="/admin/configuracion-menu" title="Diseño y apertura del menú" class="<?= $nav === 'menu-design' ? 'is-on' : '' ?>">Menú</a>
         <a href="/admin/portada" title="3. Sección grande con la que empieza la web" class="<?= $nav === 'portada' ? 'is-on' : '' ?>">Portada</a>
         <a href="/admin/tarjetas" title="4. Galerías en la página principal" class="<?= $nav === 'tarjetas' ? 'is-on' : '' ?>">Tarjetas</a>
         <a href="/admin/pie" title="5. Pie de página" class="<?= $nav === 'pie' ? 'is-on' : '' ?>">Pie</a>

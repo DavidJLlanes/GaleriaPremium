@@ -1,0 +1,5 @@
+.mn-prev{display:block;width:100%;height:clamp(420px,62vh,640px);border:1px solid rgba(242,239,233,.12);border-radius:12px;background:#0a0a0b}
+.mn-prevcard .pnl-hint{margin-top:.8rem}
+.mn-speed{display:flex;flex-wrap:wrap;gap:.8rem}
+.mn-speed label{display:flex;align-items:center;gap:.5rem;padding:.7rem 1rem;border:1px solid rgba(242,239,233,.2);border-radius:9px;cursor:pointer}
+.mn-speed label:has(input:checked){border-color:var(--accent);color:var(--accent)}

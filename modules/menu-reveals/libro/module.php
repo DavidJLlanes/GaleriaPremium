@@ -1,0 +1,1 @@
+<?php return ['label' => 'Hoja de un libro', 'desc' => 'Una hoja nace en la esquina superior derecha y se despliega sobre la página.', 'icon' => '<path d="M6 4h52v32H6z"/><path d="M12 12h40M12 20h30M12 28h36" stroke="#111" stroke-width="2"/>' ];

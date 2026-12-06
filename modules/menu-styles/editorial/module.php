@@ -1,0 +1,1 @@
+<?php return ['label' => 'Índice editorial', 'desc' => 'Números, grandes títulos y un índice fotográfico sobrio.', 'icon' => '<rect x="5" y="6" width="54" height="5"/><rect x="5" y="17" width="43" height="5" fill-opacity=".6"/><rect x="5" y="28" width="49" height="5" fill-opacity=".35"/>' ];
