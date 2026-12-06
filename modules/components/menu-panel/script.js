@@ -3,15 +3,23 @@
   const btn = document.getElementById('mnBtn'), panel = document.getElementById('mnPanel'); if (!btn || !panel) return;
   const root = document.documentElement, items = () => [...panel.querySelectorAll('a[href]')];
   let open = false;
+  const place = () => {
+    const header = btn.closest('.hdr');
+    if (header) panel.style.setProperty('--mn-pop-top', Math.ceil(header.getBoundingClientRect().bottom + 8) + 'px');
+  };
   const set = (on) => {
     if (on === open) return; open = on;
+    if (on) place();
     btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? 'Cerrar galerías' : 'Abrir galerías');
     panel.classList.toggle('is-open', on); root.classList.toggle('mn-lock', on);
     dispatchEvent(new Event(on ? 'mn:open' : 'mn:close'));
     if (on) { panel.removeAttribute('inert'); setTimeout(() => { const a = items()[0]; if (a && open) a.focus({ preventScroll: true }); }, 350); }
     else { panel.setAttribute('inert', ''); if (panel.contains(document.activeElement)) btn.focus({ preventScroll: true }); }
   };
   btn.addEventListener('click', () => set(!open));
+  addEventListener('resize', () => { if (open) place(); }, { passive: true });
+  btn.closest('.hdr')?.addEventListener('transitionend', () => { if (open) place(); });
   panel.addEventListener('click', (e) => { if (e.target.closest('[data-mn-close]')) set(false); else if (e.target.closest('a[href]')) set(false); });
   addEventListener('keydown', (e) => {
     if (!open) return;

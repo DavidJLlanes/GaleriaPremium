@@ -93,6 +93,8 @@
 
 53. **Portada a pantalla completa en móvil**: cualquier diseño hero debe ocupar el alto visible completo en móviles, sin dejar asomar la siguiente sección al pie en una web app instalada. En iPhone, compensar solo la posible franja residual del viewport de la PWA y conservar el indicador de scroll y los botones dentro de la parte visible.
 
+54. **Menú desplegable de galerías**: su ventana se coloca debajo de la cabecera real, incluso con la zona segura del iPhone y al reducirse la barra por scroll; el primer título no se superpone a la marca y la lista permanece legible y desplazable si hay muchas galerías.
+
 ## Arquitectura (cómo cumplir la regla 8)
 ```
 modules/<tipo>/<nombre>/{view.php, style.css, script.js, module.php}
