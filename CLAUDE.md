@@ -89,6 +89,8 @@
 
 51. **Zona segura de la web app en iPhone**: en modo instalado, la barra superior y los controles deben quedar por debajo del reloj y la Dynamic Island. Respetar `safe-area-inset-top` sin mover el fondo de la portada ni tapar el contenido del menú; aplicar el mismo cuidado al panel de administración.
 
+52. **Editor de reencuadre premium y legible**: el sombreado exterior del recorte queda confinado a la foto y nunca oscurece el título, las instrucciones ni los botones del modal. El zoom, los ajustes y el guardado ofrecen estados claros, y los controles mantienen contraste y tamaño táctil cómodos en móvil.
+
 ## Arquitectura (cómo cumplir la regla 8)
 ```
 modules/<tipo>/<nombre>/{view.php, style.css, script.js, module.php}

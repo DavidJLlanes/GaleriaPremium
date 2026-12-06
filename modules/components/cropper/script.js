@@ -4,7 +4,7 @@
   const el = document.getElementById('cropper'); if (!el) return;
   const $ = (s) => el.querySelector(s);
   const stage = $('.cr-stage'), img = $('.cr-img'), rect = $('.cr-rect'), info = $('.cr-info'), zoom = $('.cr-zoom input');
-  const presets = $('.cr-presets'), saveBtn = $('.cr-save');
+  const presets = $('.cr-presets'), saveBtn = $('.cr-save'), state = $('.cr-state'), zoomValue = $('.cr-zoom-value');
   let st, lock, fixed = false, iw, ih, dw, dh, onSave, onCancel, saved = false, mode = null, drag = null;
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -21,15 +21,19 @@
     const pw = Math.round(st.w * iw), ph = Math.round(st.h * ih);
     info.textContent = `${pw}×${ph} px · ${(ratioOf(st)).toFixed(2)}:1`;
     if (lock) zoom.value = Math.round(st.w / fit(lock).w * 100);
+    zoomValue.textContent = `${zoom.value} %`;
   };
 
-  const close = () => { el.hidden = true; document.body.style.overflow = ''; if (!saved) onCancel?.(); };
+  const changed = () => { state.textContent = 'Recorte ajustado · listo para guardar'; el.classList.add('cr-edited'); };
+
+  const close = () => { el.hidden = true; el.classList.remove('cr-edited', 'cr-saving'); document.body.style.overflow = ''; if (!saved) onCancel?.(); };
 
   const open = (o) => {
-    iw = o.iw; ih = o.ih; lock = o.ratio || null; fixed = !!o.fixed; onSave = o.onSave; onCancel = o.onCancel; saved = false;
+    iw = o.iw; ih = o.ih; st = null; lock = o.ratio || null; fixed = !!o.fixed; onSave = o.onSave; onCancel = o.onCancel; saved = false;
     $('.cr-title').textContent = o.title || 'Recortar'; $('.cr-hint').textContent = o.hint || '';
     presets.hidden = !!lock || fixed; presets.querySelectorAll('button').forEach(b => b.classList.toggle('is-on', b.dataset.r === 'free'));
     zoom.parentElement.hidden = !lock;
+    saveBtn.disabled = true; state.textContent = 'Cargando foto…'; el.classList.remove('cr-edited');
     el.hidden = false; document.body.style.overflow = 'hidden';
     img.onload = () => {
       const k = Math.min(Math.min(innerWidth - 80, 900) / iw, (innerHeight * .56) / ih);
@@ -37,8 +41,9 @@
       stage.style.width = dw + 'px'; stage.style.height = dh + 'px';
       st = o.crop ? { ...o.crop } : (lock ? fit(lock) : { x: .05, y: .05, w: .9, h: .9 });
       if (lock && Math.abs(ratioOf(st) / lock - 1) > .01) st = fit(lock, st);
-      draw();
+      draw(); saveBtn.disabled = false; state.textContent = 'Arrastra el marco o sus esquinas';
     };
+    img.onerror = () => { saveBtn.disabled = true; state.textContent = 'No se pudo cargar la foto. Cierra y vuelve a intentarlo.'; };
     img.src = o.src;
   };
 
@@ -46,7 +51,8 @@
   const pt = (e) => { const r = stage.getBoundingClientRect(); return { x: clamp((e.clientX - r.left) / dw, 0, 1), y: clamp((e.clientY - r.top) / dh, 0, 1) }; };
 
   rect.addEventListener('pointerdown', e => {
-    e.preventDefault(); rect.setPointerCapture(e.pointerId);
+    if (!st) return;
+    e.preventDefault(); rect.setPointerCapture(e.pointerId); rect.classList.add('is-moving');
     const h = e.target.closest('[data-h]')?.dataset.h;
     if (h) {
       const west = h.includes('w'), north = h.startsWith('n');
@@ -66,29 +72,33 @@
       } else { w = Math.max(.04, Math.min(w, roomW)); h = Math.max(.04, Math.min(h, roomH)); }
       st = { x: sx > 0 ? ax : ax - w, y: sy > 0 ? ay : ay - h, w, h };
     }
-    draw();
+    draw(); changed();
   });
-  const stop = () => { mode = null; drag = null; };
+  const stop = () => { mode = null; drag = null; rect.classList.remove('is-moving'); };
   rect.addEventListener('pointerup', stop); rect.addEventListener('pointercancel', stop);
+  rect.addEventListener('lostpointercapture', stop);
 
   zoom.addEventListener('input', () => {
     if (!lock) return; const max = fit(lock), w = Math.max(.05, max.w * zoom.value / 100), h = w * iw / (lock * ih);
     const cx = st.x + st.w / 2, cy = st.y + st.h / 2;
-    st = { w, h, x: clamp(cx - w / 2, 0, 1 - w), y: clamp(cy - h / 2, 0, 1 - h) }; draw();
+    st = { w, h, x: clamp(cx - w / 2, 0, 1 - w), y: clamp(cy - h / 2, 0, 1 - h) }; draw(); changed();
   });
   presets.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || fixed) return;
     presets.querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b));
-    if (b.dataset.r === 'free') { lock = null; return; }
-    lock = parseFloat(b.dataset.r); st = fit(lock, st); draw();
+    if (b.dataset.r === 'free') { lock = null; changed(); return; }
+    lock = parseFloat(b.dataset.r); st = fit(lock, st); draw(); changed();
   });
 
   $('.cr-x').onclick = close; $('.cr-cancel').onclick = close;
   el.addEventListener('click', e => { if (e.target === el) close(); });
   addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') close(); });
   saveBtn.onclick = async () => {
-    saveBtn.disabled = true;
-    try { await onSave?.({ ...st }); saved = true; close(); } catch (err) { window.Admin?.toast(err.message, 'error'); } finally { saveBtn.disabled = false; }
+    if (!st || saveBtn.disabled) return;
+    saveBtn.disabled = true; saveBtn.textContent = 'Guardando…'; state.textContent = 'Guardando el recorte'; el.classList.add('cr-saving');
+    try { await onSave?.({ ...st }); saved = true; close(); }
+    catch (err) { state.textContent = 'No se pudo guardar. Prueba otra vez.'; window.Admin?.toast(err.message, 'error'); }
+    finally { saveBtn.disabled = false; saveBtn.textContent = 'Guardar recorte'; el.classList.remove('cr-saving'); }
   };
 
   window.Cropper = { open };

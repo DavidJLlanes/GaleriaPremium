@@ -14,8 +14,9 @@
             <div class="cr-rect"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div>
         </div>
         <div class="cr-foot">
-            <label class="cr-zoom">Zoom <input type="range" min="10" max="100" value="100"></label>
+            <label class="cr-zoom"><span>Zoom <output class="cr-zoom-value">100 %</output></span><input type="range" min="10" max="100" value="100"></label>
             <span class="cr-info"></span>
+            <span class="cr-state" role="status" aria-live="polite">Cargando foto…</span>
             <button type="button" class="pnl-btn is-ghost cr-cancel">Cancelar</button>
             <button type="button" class="pnl-btn cr-save">Guardar recorte</button>
         </div>
