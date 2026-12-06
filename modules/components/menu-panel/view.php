@@ -9,5 +9,5 @@ Module::use('menu-reveals/' . $m['reveal']);
     <div class="mnp-sheet"><div class="mnp-in">
         <?= Module::render('menu-styles/' . $m['style'], ['galleries' => $galleries, 'current' => $current, 'opts' => $m['opts']['style']]) ?>
     </div></div>
-    <?php if ($m['reveal'] === 'libro'): ?><div class="mnp-curl" aria-hidden="true"></div><?php endif; ?>
+    <?php if ($m['reveal'] === 'libro'): ?><div class="mnp-book-fold" aria-hidden="true"></div><?php endif; ?>
 </div>

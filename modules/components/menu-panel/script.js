@@ -13,7 +13,7 @@
   };
   const set = (on) => {
     if (on === open) return; open = on;
-    if (on) { place(); updateFold(); panel.classList.remove('is-peek'); }
+    if (on) { place(); updateFold(); }
     btn.setAttribute('aria-expanded', on ? 'true' : 'false');
     btn.setAttribute('aria-label', on ? 'Cerrar menú' : 'Abrir menú de galerías y pases');
     panel.classList.toggle('is-open', on); root.classList.toggle('mn-lock', on);
@@ -22,10 +22,6 @@
     else { panel.setAttribute('inert', ''); if (panel.contains(document.activeElement)) btn.focus({ preventScroll: true }); }
   };
   btn.addEventListener('click', () => set(!open));
-  if (book && matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
-    btn.addEventListener('mouseenter', () => { if (!open) panel.classList.add('is-peek'); });
-    btn.addEventListener('mouseleave', () => panel.classList.remove('is-peek'));
-  }
   addEventListener('resize', () => { updateFold(); if (open) place(); }, { passive: true });
   updateFold();
   btn.closest('.hdr')?.addEventListener('transitionend', () => { if (open) place(); });
